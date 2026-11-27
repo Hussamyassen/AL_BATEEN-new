@@ -128,3 +128,26 @@ document.querySelectorAll("[data-hero-slider]").forEach(slider => {
   show(0);
   start();
 });
+
+
+// GOOGLE ADS — DIRECTIONS CLICK CONVERSION
+(() => {
+  const directionsUrl = "https://maps.app.goo.gl/kqmiV2ZNQofJTzX68";
+  const conversionSendTo = "AW-18516847534/Sj2-CKeE2sAdEK7xwv1E";
+
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest('a[href]');
+    if (!link) return;
+
+    const href = link.getAttribute("href");
+    if (href !== directionsUrl) return;
+
+    if (typeof window.gtag === "function") {
+      window.gtag("event", "conversion", {
+        send_to: conversionSendTo,
+        value: 1.0,
+        currency: "AED"
+      });
+    }
+  }, true);
+})();
