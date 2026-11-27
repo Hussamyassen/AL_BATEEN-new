@@ -139,15 +139,46 @@ document.querySelectorAll("[data-hero-slider]").forEach(slider => {
     const link = event.target.closest('a[href]');
     if (!link) return;
 
-    const href = link.getAttribute("href");
-    if (href !== directionsUrl) return;
+    const rawHref = link.getAttribute("href");
+    if (rawHref !== directionsUrl) return;
+
+    // Preserve modifier-click behaviour.
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) {
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "conversion", {
+          send_to: conversionSendTo,
+          value: 1.0,
+          currency: "AED"
+        });
+      }
+      return;
+    }
+
+    event.preventDefault();
+
+    const target = link.getAttribute("target");
+    let completed = false;
+
+    const continueNavigation = () => {
+      if (completed) return;
+      completed = true;
+      if (target === "_blank") {
+        window.open(directionsUrl, "_blank", "noopener");
+      } else {
+        window.location.href = directionsUrl;
+      }
+    };
 
     if (typeof window.gtag === "function") {
       window.gtag("event", "conversion", {
         send_to: conversionSendTo,
         value: 1.0,
-        currency: "AED"
+        currency: "AED",
+        event_callback: continueNavigation
       });
+      setTimeout(continueNavigation, 900);
+    } else {
+      continueNavigation();
     }
   }, true);
 })();
